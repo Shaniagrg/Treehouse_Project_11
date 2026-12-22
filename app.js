@@ -36,7 +36,7 @@ app.use("/users", usersRouter);
 
 // catch 404 and forward to error handler
 app.use(function (req, res, next) {
-  const err = new Error("404 Error: Page not found");
+  const err = new Error("Sorry! We couldn't find the page you were looking for.");
   console.error(err.message);
   err.status = 404;
   next(err);
