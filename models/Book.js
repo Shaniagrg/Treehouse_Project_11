@@ -1,41 +1,43 @@
-const { Model, DataTypes } = require('sequelize');
-const sequelize = require('../config/database'); // Adjust the path as necessary
+const { Model, DataTypes } = require("sequelize");
+module.exports = (sequelize, DataTypes) => {
+  class Book extends Model {}
 
-class Book extends Model {}
-
-Book.init({
-    id: {
+  Book.init(
+    {
+      id: {
         type: DataTypes.INTEGER,
         primaryKey: true,
         autoIncrement: true,
-    },
-    title: {
+      },
+      title: {
         type: DataTypes.STRING,
         allowNull: false,
         validate: {
-            notEmpty: {
-                msg: 'Title cannot be empty',
-            },
+          notEmpty: {
+            msg: "Title cannot be empty",
+          },
         },
-    },
-    author: {
+      },
+      author: {
         type: DataTypes.STRING,
         allowNull: false,
         validate: {
-            notEmpty: {
-                msg: 'Author cannot be empty',
-            },
+          notEmpty: {
+            msg: "Author cannot be empty",
+          },
         },
-    },
-    genre: {
+      },
+      genre: {
         type: DataTypes.STRING,
-    },
-    first_published: {
+      },
+      first_published: {
         type: DataTypes.INTEGER,
+      },
     },
-}, {
-    sequelize,
-    modelName: 'Book',
-});
-
-module.exports = Book;
+    {
+      sequelize,
+      modelName: "Book",
+    }
+  );
+  return Book;
+};

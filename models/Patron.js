@@ -1,67 +1,69 @@
-const { Model, DataTypes } = require('sequelize');
-const sequelize = require('../config/database'); // Adjust the path as necessary
+const { Model, DataTypes } = require("sequelize");
+module.exports = (sequelize, DataTypes) => {
+  class Patron extends Model {}
 
-class Patron extends Model {}
-
-Patron.init({
-    id: {
+  Patron.init(
+    {
+      id: {
         type: DataTypes.INTEGER,
         primaryKey: true,
         autoIncrement: true,
-    },
-    first_name: {
+      },
+      first_name: {
         type: DataTypes.STRING,
         allowNull: false,
         validate: {
-            notEmpty: {
-                msg: 'First name cannot be empty',
-            },
+          notEmpty: {
+            msg: "First name cannot be empty",
+          },
         },
-    },
-    last_name: {
+      },
+      last_name: {
         type: DataTypes.STRING,
         allowNull: false,
         validate: {
-            notEmpty: {
-                msg: 'Last name cannot be empty',
-            },
+          notEmpty: {
+            msg: "Last name cannot be empty",
+          },
         },
-    },
-    address: {
+      },
+      address: {
         type: DataTypes.STRING,
         allowNull: true,
-    },
-    email: {
+      },
+      email: {
         type: DataTypes.STRING,
         allowNull: false,
         validate: {
-            notEmpty: {
-                msg: 'Email cannot be empty',
-            },
-            isEmail: {
-                msg: 'Must be a valid email address',
-            },
+          notEmpty: {
+            msg: "Email cannot be empty",
+          },
+          isEmail: {
+            msg: "Must be a valid email address",
+          },
         },
-    },
-    library_id: {
+      },
+      library_id: {
         type: DataTypes.INTEGER,
         allowNull: false,
         unique: {
-            msg: 'Library ID must be unique',
+          msg: "Library ID must be unique",
         },
         validate: {
-            notEmpty: {
-                msg: 'Library ID cannot be empty',
-            },
+          notEmpty: {
+            msg: "Library ID cannot be empty",
+          },
         },
-    },
-    zip_code: {
+      },
+      zip_code: {
         type: DataTypes.INTEGER,
         allowNull: true,
+      },
     },
-}, {
-    sequelize,
-    modelName: 'Patron',
-});
-
-module.exports = Patron;
+    {
+      sequelize,
+      modelName: "Patron",
+    }
+  );
+  return Patron;
+};
