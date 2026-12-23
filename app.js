@@ -3,13 +3,14 @@ const path = require("path");
 const cookieParser = require("cookie-parser");
 const logger = require("morgan");
 const methodOverride = require("method-override");
+const db = require("./models/index").sequelize;
 
 const indexRouter = require("./routes/index");
 const usersRouter = require("./routes/users");
 const booksRouter = require("./routes/books");
+const patronsRouter = require("./routes/patrons");
 
 const app = express();
-const db = require("./models/index").sequelize;
 
 (async () => {
   try {
@@ -38,6 +39,7 @@ app.use(express.static(path.join(__dirname, "public")));
 app.use("/", indexRouter);
 app.use("/users", usersRouter);
 app.use("/books", booksRouter);
+app.use("/patrons", patronsRouter);
 
 // catch 404 and forward to error handler
 app.use(function (req, res, next) {
