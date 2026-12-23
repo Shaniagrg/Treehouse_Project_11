@@ -6,31 +6,32 @@ const { Patron } = require("../models");
 router.get("/", async (req, res, next) => {
   try {
     // Fetch all patrons from the database
-    const patrons = await Patron.findAll(); 
+    const patrons = await Patron.findAll();
 
     res.render("patrons/all_patrons", {
-        patrons,
-        title: "Patrons",
-        searchTerm: "",
-        pagination: {
-          previousPage: null,
-          pages: [],
-          nextPage: null,
-        },
-      });
+      patrons,
+      title: "Patrons",
+      searchTerm: "",
+      pagination: {
+        previousPage: null,
+        pages: [],
+        nextPage: null,
+      },
+    });
   } catch (error) {
     next(error);
   }
 });
 
-// Get and render the form for creating a new patron form
+// GET /patrons/new - show the empty new patron form
 router.get("/new", (req, res, next) => {
   res.render("patrons/new_patron", { patron: {}, title: "New Patron" }); // Render the 'new_patron' Pug template
 });
 
-// Create Patron Route
+// POST /patrons/new - save a new patron
 router.post("/new", async (req, res, next) => {
   try {
+    // next library ID = last patron's library ID + 1
     const lastPatron = await Patron.findOne({ order: [["id", "DESC"]] });
     const nextLibraryId =
       lastPatron && lastPatron.library_id != null
@@ -44,7 +45,7 @@ router.post("/new", async (req, res, next) => {
       email: req.body.email,
       library_id: nextLibraryId,
       zip_code: req.body.zip_code || null,
-    }); 
+    });
 
     res.redirect("/patrons");
   } catch (error) {
@@ -52,7 +53,7 @@ router.post("/new", async (req, res, next) => {
       res.render("patrons/new_patron", {
         patron: req.body,
         title: "New Patron",
-        errors: error.errors, // Pass validation errors to the template
+        errors: error.errors,
       });
     } else {
       next(error);
@@ -63,7 +64,7 @@ router.post("/new", async (req, res, next) => {
 // GET Patron Detail Route
 router.get("/:id", async (req, res, next) => {
   try {
-    const patron = await Patron.findByPk(req.params.id); 
+    const patron = await Patron.findByPk(req.params.id);
 
     // Trigger 404 if no patron matches the ID
     if (!patron) {
@@ -81,8 +82,9 @@ router.get("/:id", async (req, res, next) => {
   }
 });
 
-// Update Patron Route
+// PUT /patrons/:id - save changes to a patron
 router.put("/:id", async (req, res, next) => {
+  let oldName = "Update Patron";
   try {
     const patron = await Patron.findByPk(req.params.id);
 
@@ -92,7 +94,7 @@ router.put("/:id", async (req, res, next) => {
       err.status = 404;
       return next(err);
     }
-
+    oldName = `${patron.first_name} ${patron.last_name}`;
     await patron.update({
       first_name: req.body.first_name,
       last_name: req.body.last_name,
@@ -102,13 +104,14 @@ router.put("/:id", async (req, res, next) => {
     });
 
     res.redirect("/patrons");
+
   } catch (error) {
     if (error.name === "SequelizeValidationError") {
       // Keep the record ID so the form action still points to /patrons/:id
       const patronData = { ...req.body, id: req.params.id };
       res.render("patrons/update_patron", {
         patron: patronData,
-        title: "Update Patron",
+        title: oldName,
         errors: error.errors,
       });
     } else {
