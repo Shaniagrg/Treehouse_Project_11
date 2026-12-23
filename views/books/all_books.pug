@@ -21,18 +21,21 @@ block content
                     td #{book.author}
                     td #{book.genre}
                     td #{book.first_published}
+            else
+                tr
+                    td(colspan="4") No results found
 
     //- Pagination controls 
     if pages && pages.length > 1
         nav.pagination
             ul
                 if currentPage > 1
-                    li: a(href=`?page=${currentPage - 1}&search=${searchTerm}`) Previous
+                    li: a(href=`?page=${currentPage - 1}&search=${encodeURIComponent(searchTerm)}`) Previous
                 each page in pages
                     li(class=currentPage === page ? 'active' : '')
-                        a(href=`?page=${page}&search=${searchTerm}`) #{page}
+                        a(href=`?page=${page}&search=${encodeURIComponent(searchTerm)}`) #{page}
                 if currentPage < totalPages
-                    li: a(href=`?page=${currentPage + 1}&search=${searchTerm}`) Next
+                    li: a(href=`?page=${currentPage + 1}&search=${encodeURIComponent(searchTerm)}`) Next
 
     p 
         a.button(href="/") Go Back Home

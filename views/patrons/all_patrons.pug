@@ -24,17 +24,22 @@ block content
                     td #{patron.email}
                     td #{patron.library_id}
                     td #{patron.zip_code}
+                //- runs only when the list is empty
+            else
+                tr
+                    td(colspan="5") No results found
 
     if pages && pages.length > 1
         nav.pagination 
             ul
                 if currentPage > 1
-                    li: a(href=`?page=${currentPage - 1}&searchTerm=${searchTerm}`) Previous
+                    li: a(href=`?page=${currentPage - 1}&search=${encodeURIComponent(searchTerm)}`) Previous
                 each page in pages
-                    li(class=currentPage ? 'active' : '')
-                        a(href=`?page=${page}&searchTerm=${searchTerm}`) #{page}
+                    //-underline only the page you're on
+                    li(class=currentPage === page ? 'active' : '')
+                        a(href=`?page=${page}&search=${encodeURIComponent(searchTerm)}`) #{page}
                 if currentPage < totalPages
-                    li: a(href=`?page=${currentPage + 1}&searchTerm=${searchTerm}`) Next
+                    li: a(href=`?page=${currentPage + 1}&search=${encodeURIComponent(searchTerm)}`) Next
 
     p 
         a.button(href="/") Go Back Home
