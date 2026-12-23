@@ -34,3 +34,6 @@ block content
                         a(href=`?page=${page}&search=${searchTerm}`) #{page}
                 if currentPage < totalPages
                     li: a(href=`?page=${currentPage + 1}&search=${searchTerm}`) Next
+
+    p 
+        a.button(href="/") Go Back Home
