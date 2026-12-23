@@ -1,0 +1,36 @@
+extends ../layout
+
+block content
+    h1= title
+    .create-search-container
+        a.button(href="/books/new") Create New Book
+        form(method="get", action="/books")
+            input#search(type="search", name="search", value=searchTerm, placeholder="Search...")
+            button.search-btn(type="submit") Search
+
+    table
+        thead
+            tr
+                th Title
+                th Author
+                th Genre
+                th Year Released
+        tbody
+            each book in books
+                tr
+                    td: a(href=`/books/${book.id}`) #{book.title}
+                    td #{book.author}
+                    td #{book.genre}
+                    td #{book.first_published}
+
+    //- Pagination controls 
+    if pages && pages.length > 1
+        nav.pagination
+            ul
+                if currentPage > 1
+                    li: a(href=`?page=${currentPage - 1}&search=${searchTerm}`) Previous
+                each page in pages
+                    li(class=currentPage === page ? 'active' : '')
+                        a(href=`?page=${page}&search=${searchTerm}`) #{page}
+                if currentPage < totalPages
+                    li: a(href=`?page=${currentPage + 1}&search=${searchTerm}`) Next
