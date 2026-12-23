@@ -160,3 +160,8 @@ h2.error,
 ul.error li {
   color: var(--color-error);
 }
+
+input[type="text"],
+input[type="search"] {
+  border: 1px solid #999;
+}
