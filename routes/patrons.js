@@ -19,6 +19,8 @@ router.get("/", async (req, res, next) => {
               { last_name: { [Op.like]: `%${searchTerm}%` } },
               { email: { [Op.like]: `%${searchTerm}%` } },
               { address: { [Op.like]: `%${searchTerm}%` } },
+              { library_id: { [Op.like]: `%${searchTerm}%` } },
+              { zip_code: { [Op.like]: `%${searchTerm}%` } },
             ],
           }
         : {}, // empty search shows all patrons
