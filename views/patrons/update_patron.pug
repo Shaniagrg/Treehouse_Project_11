@@ -1,0 +1,59 @@
+extends ../layout
+
+block content
+    h1= title
+    form(action=`/patrons/${patron.id}?_method=PUT`, method="POST")
+        if error
+            h2.error Oooops!
+            ul.error
+                each error in errors
+                    li= error.message
+        p
+            label(for="first_name") First Name
+            input#first_name(type="text", name="first_name", value=patron.first_name)
+        p
+            label(for="last_name") Last Name
+            input#last_name(type="text", name="last_name", value=patron.last_name)
+        p
+            label(for="address") Address
+            input#address(type="text", name="address", value=patron.address)
+        p
+            label(for="email") Email
+            input#email(type="email", name="email", value=patron.email)
+        p
+            label(for="zip_code") Zip Code
+            input#zip_code(type="text", name="zip_code", value=patron.zip_code)
+        p
+            input(type="submit", value="Update")
+        p
+            a(href="/patrons", class="button") Cancel
+
+        // Uncomment to add Loan History
+        // h2 Loan History
+        // table
+        //   thead
+        //     tr
+        //       th Book
+        //       th Patron
+        //       th Loaned on
+        //       th Return by
+        //       th Returned on
+        //       th Action
+        //   tbody
+        //     tr
+        //       td
+        //         a(href="book_detail.html") Harry Potter and the Goblet of Fire
+        //       td Mike The Frog
+        //       td 2025-09-01
+        //       td 2025-09-08
+        //       td 2025-09-06
+        //       td
+        //     tr
+        //       td
+        //         a(href="book_detail.html") A Brief History of Time
+        //       td Mike The Frog
+        //       td 2025-09-01
+        //       td 2025-09-08
+        //       td
+        //       td
+        //         a(href="return_book.html", class="button") Return Book
