@@ -5,9 +5,8 @@ block content
     .create-search-container
         a.button(href="/books/new") Create New Book
         form(method="get", action="/books")
-            input#search(type="search", name="search", value=searchTerm, placeholder="Search...")
+            input#search(type="search", name="search", value=searchTerm, placeholder="Search...", onsearch="if(this.value === '') this.form.submit()")
             button.search-btn(type="submit") Search
-
     table
         thead
             tr
