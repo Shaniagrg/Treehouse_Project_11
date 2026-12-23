@@ -1,12 +1,44 @@
 const express = require("express");
-const { Book } = require("../models");
+
+const { Op } = require("sequelize");
+const { Book, sequelize } = require("../models");
+
 const router = express.Router();
 
-// GET /books - Render list of books
+// GET /books - Search for books with pagination
 router.get("/", async (req, res, next) => {
   try {
-    const books = await Book.findAll(); // Fetch all books from the database
-    res.render("books/all_books", { books, title: "Books" }); // Render the 'books' Pug template with the list of books
+    const searchTerm = (req.query.search || "").trim();
+    const currentPage = Math.max(1, parseInt(req.query.page, 10) || 1);
+    const limit = 10;
+    const offset = (currentPage - 1) * limit; // Calculate offset for pagination
+
+    const { count, rows } = await Book.findAndCountAll({
+      where: searchTerm
+        ? {
+            [Op.or]: [
+              { title: { [Op.like]: `%${searchTerm}%` } },
+              { author: { [Op.like]: `%${searchTerm}%` } },
+              { genre: { [Op.like]: `%${searchTerm}%` } },
+              { first_published: { [Op.like]: `%${searchTerm}%` } },
+            ],
+          }
+        : {}, //empty search shows all books
+      limit,
+      offset,
+    });
+
+    const totalPages = Math.ceil(count / limit);
+    //Create an array of page numbers for Pug
+    const pages = Array.from({ length: totalPages }, (_, index) => index + 1);
+    res.render("books/all_books", {
+      books: rows,
+      title: "Books",
+      searchTerm,
+      currentPage,
+      totalPages,
+      pages,
+    });
   } catch (error) {
     next(error);
   }
@@ -36,9 +68,8 @@ router.post("/new", async (req, res, next) => {
         title: "New Book",
         errors: error.errors, // Pass validation errors to the template
       });
-
     } else {
-      next(error); 
+      next(error);
     }
   }
 });
@@ -54,7 +85,6 @@ router.get("/:id", async (req, res, next) => {
     }
 
     res.render("books/update_book", { book, title: book.title });
-
   } catch (error) {
     next(error);
   }
@@ -78,17 +108,16 @@ router.put("/:id", async (req, res, next) => {
       author: req.body.author,
       genre: req.body.genre,
       first_published: req.body.first_published || null,
-    }); 
+    });
 
     res.redirect("/books"); // Redirect to the list of books
-
   } catch (error) {
     if (error.name === "SequelizeValidationError") {
-      const book = { ...req.body, id: req.params.id }; 
+      const book = { ...req.body, id: req.params.id };
       res.render("books/update_book", {
-        book, 
-        errors: error.errors, 
-        title: oldTitle 
+        book,
+        errors: error.errors,
+        title: oldTitle,
       });
     } else {
       next(error);
