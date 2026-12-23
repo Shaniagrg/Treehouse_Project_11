@@ -1,9 +1,9 @@
 extends ../layout
 
 block content
-    h1= title
+    h1 Patron: #{title}
     form(action=`/patrons/${patron.id}?_method=PUT`, method="POST")
-        if error
+        if errors 
             h2.error Oooops!
             ul.error
                 each error in errors
