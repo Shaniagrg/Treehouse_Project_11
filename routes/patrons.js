@@ -1,22 +1,41 @@
 const express = require("express");
 const router = express.Router();
+const { Op } = require("sequelize");
 const { Patron } = require("../models");
 
 // All Patrons Route
 router.get("/", async (req, res, next) => {
   try {
-    // Fetch all patrons from the database
-    const patrons = await Patron.findAll();
+    const searchTerm = (req.query.search || "").trim();
+    const currentPage = Math.max(1, parseInt(req.query.page, 10) || 1);
+    const limit = 10;
+    const offset = (currentPage - 1) * limit; // Calculate offset for pagination
 
+    const { count, rows } = await Patron.findAndCountAll({
+      where: searchTerm
+        ? {
+            [Op.or]: [
+              { first_name: { [Op.like]: `%${searchTerm}%` } },
+              { last_name: { [Op.like]: `%${searchTerm}%` } },
+              { email: { [Op.like]: `%${searchTerm}%` } },
+              { address: { [Op.like]: `%${searchTerm}%` } },
+            ],
+          }
+        : {}, // empty search shows all patrons
+      limit,
+      offset,
+    });
+
+    const totalPages = Math.ceil(count / limit);
+    // Create an array of page numbers for Pug
+    const pages = Array.from({ length: totalPages }, (_, index) => index + 1);
     res.render("patrons/all_patrons", {
-      patrons,
+      patrons: rows,
       title: "Patrons",
-      searchTerm: "",
-      pagination: {
-        previousPage: null,
-        pages: [],
-        nextPage: null,
-      },
+      searchTerm,
+      currentPage,
+      totalPages,
+      pages,
     });
   } catch (error) {
     next(error);
@@ -104,7 +123,6 @@ router.put("/:id", async (req, res, next) => {
     });
 
     res.redirect("/patrons");
-
   } catch (error) {
     if (error.name === "SequelizeValidationError") {
       // Keep the record ID so the form action still points to /patrons/:id
